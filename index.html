@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stage & Media Producer Studio | 공연·미디어 기획 스튜디오</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Pretendard / Noto Sans KR & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for Data Visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        studio: {
+                            bg: '#09090f',
+                            card: '#13131f',
+                            border: '#252538',
+                            purple: '#a855f7',
+                            pink: '#ec4899',
+                            cyan: '#06b6d4',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #09090f;
+            color: #f3f4f6;
+            font-family: 'Noto Sans KR', 'Inter', sans-serif;
+        }
+
+        /* 커스텀 스크롤바 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #09090f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #252538;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a855f7;
+        }
+
+        /* 네온 글로우 효과 */
+        .neon-border-purple {
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.25);
+        }
+        .neon-text-gradient {
+            background: linear-gradient(90deg, #c084fc, #f472b6, #22d3ee);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* 탭 전환 애니메이션 */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 인쇄(PDF 저장) 최적화 스타일 */
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                color: #111827 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-card {
+                background-color: #ffffff !important;
+                border: 1px solid #d1d5db !important;
+                color: #111827 !important;
+                box-shadow: none !important;
+            }
+            .print-text-dark {
+                color: #111827 !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-purple-500 selection:text-white">
+
+    <!-- 토스트 알림 (alert() 대체용 커스텀 메시지 박스) -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none no-print">
+        <div class="bg-studio-card border border-purple-500/60 text-white px-5 py-3 rounded-xl shadow-2xl flex items-center gap-3 neon-border-purple">
+            <i id="toast-icon" class="fa-solid fa-circle-check text-cyan-400 text-lg"></i>
+            <span id="toast-message" class="text-sm font-medium">알림 메시지</span>
+        </div>
+    </div>
+
+    <!-- 상단 내비게이션 헤더 -->
+    <header class="sticky top-0 z-40 bg-studio-bg/90 backdrop-blur-md border-b border-studio-border no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
+            <!-- 로고 및 타이틀 -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 via-pink-500 to-cyan-500 flex items-center justify-center shadow-lg">
+                    <i class="fa-solid fa-clapperboard text-white text-lg"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight neon-text-gradient">
+                            Stage & Media Producer Studio
+                        </h1>
+                        <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                            PRODUCER EDU
+                        </span>
+                    </div>
+                    <p class="text-xs text-gray-400">미디어커뮤니케이션 · 공연기획 · 엔터테인먼트 진로 프로젝트 스튜디오</p>
+                </div>
+            </div>
+
+            <!-- 우측 유틸리티 버튼 -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-studio-card hover:bg-gray-800 border border-studio-border text-xs sm:text-sm font-medium text-gray-200 transition flex items-center gap-2">
+                    <i class="fa-solid fa-file-pdf text-pink-400"></i>
+                    <span>기획안 인쇄 / PDF 저장</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 메인 3대 기능 탭 메뉴 -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <nav class="flex space-x-2 overflow-x-auto pb-2 sm:pb-0" aria-label="Tabs">
+                <button onclick="switchTab('tab1')" id="btn-tab1" class="tab-btn active-tab group flex items-center gap-2 px-4 py-3 text-sm font-bold border-b-2 border-purple-500 text-white whitespace-nowrap transition">
+                    <i class="fa-solid fa-ticket text-purple-400"></i>
+                    <span>1. 공연·콘서트 기획 시뮬레이터</span>
+                </button>
+                <button onclick="switchTab('tab2')" id="btn-tab2" class="tab-btn group flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 border-transparent text-gray-400 hover:text-gray-200 whitespace-nowrap transition">
+                    <i class="fa-solid fa-bullhorn text-pink-400"></i>
+                    <span>2. 미디어 PR & 보도자료·SNS 생성기</span>
+                </button>
+                <button onclick="switchTab('tab3')" id="btn-tab3" class="tab-btn group flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 border-transparent text-gray-400 hover:text-gray-200 whitespace-nowrap transition">
+                    <i class="fa-solid fa-chart-line text-cyan-400"></i>
+                    <span>3. 미디어 트렌드 & 대중 반응 분석기</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 메인 콘텐츠 영역 -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- =====================================================================
+             TAB 1: 공연·콘서트 기획 시뮬레이터
+             ===================================================================== -->
+        <section id="tab1" class="tab-content active space-y-6">
+            <!-- 상단 안내 배너 -->
+            <div class="bg-gradient-to-r from-purple-900/40 via-studio-card to-pink-900/30 border border-purple-500/30 rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 print-card">
+                <div>
+                    <h2 class="text-lg font-bold text-white print-text-dark flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-purple-400 animate-pulse"></span>
+                        공연 프로덕션 & 손익분기점(BEP) 시뮬레이터
+                    </h2>
+                    <p class="text-xs sm:text-sm text-gray-300 print-text-dark mt-1">
+                        공연 장르, 공연장 규모, 티켓 가격을 설정하면 제작 예산, 손익분기점(BEP), 무대 연출 디렉팅 및 MD(굿즈) 수익화 전략을 자동 산출합니다.
+                    </p>
+                </div>
+                <button onclick="copyStageReport()" class="no-print shrink-0 px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-purple-600/30 transition flex items-center gap-2">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>기획안 리포트 복사</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- 좌측: 기획 파라미터 설정 패널 (5컬럼) -->
+                <div class="lg:col-span-5 bg-studio-card border border-studio-border rounded-2xl p-6 space-y-5 print-card">
+                    <h3 class="text-base font-bold text-purple-300 border-b border-studio-border pb-3 flex items-center justify-between">
+                        <span><i class="fa-solid fa-sliders mr-2"></i>프로덕션 기본 설계</span>
+                        <span class="text-xs font-normal text-gray-400">실시간 반영</span>
+                    </h3>
+
+                    <!-- 공연 프로젝트명 -->
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 mb-1.5">공연 / 프로젝트 타이틀</label>
+                        <input type="text" id="stage-title" value="2026 ECLIPSE WORLD TOUR : NEO SEOUL" oninput="updateStageSimulation()"
+                            class="w-full bg-studio-bg border border-studio-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-purple-500 transition">
+                    </div>
+
+                    <!-- 공연 장르 선택 -->
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 mb-1.5">공연 장르 & 포맷</label>
+                        <select id="stage-genre" onchange="updateStageSimulation()"
+                            class="w-full bg-studio-bg border border-studio-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-purple-500 transition">
+                            <option value="kpop">K-POP 아이돌 단독 콘서트 (퍼포먼스 중심)</option>
+                            <option value="band">인디/록 밴드 라이브 페스티벌 (사운드 중심)</option>
+                            <option value="musical">창작 뮤지컬 / 이머시브 씨어터 (서사·무대미술 중심)</option>
+                            <option value="fanmeeting">글로벌 팬미팅 & 토크쇼 (소통·이벤트 중심)</option>
+                        </select>
+                    </div>
+
+                    <!-- 핵심 타겟층 -->
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 mb-1.5">핵심 타겟 오디언스</label>
+                        <select id="stage-target" onchange="updateStageSimulation()"
+                            class="w-full bg-studio-bg border border-studio-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-purple-500 transition">
+                            <option value="1020">1020 Z세대 코어 팬덤 (SNS 인증·굿즈 소비 활발)</option>
+                            <option value="2030">2030 직장인·대학생 문화 소비층 (퇴근 후 여가·프리미엄 좌석 선호)</option>
+                            <option value="global">글로벌 인바운드 관객 (다국어 자막·VIP 패키지 선호)</option>
+                            <option value="family">전 세대 가족 단위 관객 (주말 낮 공연·스토리텔링 선호)</option>
+                        </select>
+                    </div>
+
+                    <!-- 공연장 규모 선택 -->
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 mb-1.5">공연장 규모 (회당 수용 인원)</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" onclick="selectVenue('small')" id="venue-small" class="venue-btn p-3 rounded-xl border border-studio-border bg-studio-bg text-center transition hover:border-purple-500">
+                                <div class="text-xs font-bold text-white">소극장</div>
+                                <div class="text-[11px] text-gray-400 mt-0.5">300석</div>
+                            </button>
+                            <button type="button" onclick="selectVenue('medium')" id="venue-medium" class="venue-btn p-3 rounded-xl border-2 border-purple-500 bg-purple-500/15 text-center transition">
+                                <div class="text-xs font-bold text-purple-300">중극장/홀</div>
+                                <div class="text-[11px] text-gray-300 mt-0.5">2,000석</div>
+                            </button>
+                            <button type="button" onclick="selectVenue('arena')" id="venue-arena" class="venue-btn p-3 rounded-xl border border-studio-border bg-studio-bg text-center transition hover:border-purple-500">
+                                <div class="text-xs font-bold text-white">아레나/돔</div>
+                                <div class="text-[11px] text-gray-400 mt-0.5">12,000석</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 평균 티켓 가격 슬라이더 -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label class="text-xs font-semibold text-gray-300">평균 티켓 가격 (원)</label>
+                            <span id="ticket-price-label" class="text-sm font-extrabold text-cyan-400">110,000원</span>
+                        </div>
+                        <input type="range" id="ticket-price" min="30000" max="220000" step="5000" value="110000" oninput="updateStageSimulation()"
+                            class="w-full accent-purple-500 cursor-pointer">
+                        <div class="flex justify-between text-[10px] text-gray-500 mt-1">
+                            <span>3만원 (소규모)</span>
+                            <span>11만원 (표준)</span>
+                            <span>22만원 (VIP/아레나)</span>
+                        </div>
+                    </div>
+
+                    <!-- 공연 회차 선택 -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label class="text-xs font-semibold text-gray-300">총 공연 회차</label>
+                            <span id="show-count-label" class="text-sm font-extrabold text-pink-400">2회 공연</span>
+                        </div>
+                        <input type="range" id="show-count" min="1" max="10" step="1" value="2" oninput="updateStageSimulation()"
+                            class="w-full accent-pink-500 cursor-pointer">
+                    </div>
+                </div>
+
+                <!-- 우측: 시뮬레이션 결과 및 기획안 리포트 (7컬럼) -->
+                <div class="lg:col-span-7 space-y-6">
+                    <!-- 핵심 재무 지표 KPI 4카드 -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="bg-studio-card border border-studio-border rounded-2xl p-4 print-card">
+                            <div class="text-[11px] text-gray-400 font-medium">총 좌석 공급량</div>
+                            <div id="kpi-seats" class="text-lg sm:text-xl font-extrabold text-white print-text-dark mt-1">4,000석</div>
+                            <div class="text-[10px] text-purple-400 mt-1">전석 매진 기준</div>
+                        </div>
+                        <div class="bg-studio-card border border-studio-border rounded-2xl p-4 print-card">
+                            <div class="text-[11px] text-gray-400 font-medium">총 제작·대관 예산</div>
+                            <div id="kpi-cost" class="text-lg sm:text-xl font-extrabold text-pink-400 mt-1">2.8억 원</div>
+                            <div class="text-[10px] text-gray-400 mt-1">무대·인건비·홍보 포함</div>
+                        </div>
+                        <div class="bg-studio-card border border-studio-border rounded-2xl p-4 print-card">
+                            <div class="text-[11px] text-gray-400 font-medium">손익분기점 (BEP)</div>
+                            <div id="kpi-bep" class="text-lg sm:text-xl font-extrabold text-cyan-400 mt-1">63.6%</div>
+                            <div id="kpi-bep-seats" class="text-[10px] text-gray-400 mt-1">약 2,545석 판매 필요</div>
+                        </div>
+                        <div class="bg-studio-card border border-studio-border rounded-2xl p-4 print-card">
+                            <div class="text-[11px] text-gray-400 font-medium">매진 시 예상 순수익</div>
+                            <div id="kpi-profit" class="text-lg sm:text-xl font-extrabold text-emerald-400 mt-1">+2.2억 원</div>
+                            <div class="text-[10px] text-emerald-400/80 mt-1">MD 부가수익 합산</div>
+                        </div>
+                    </div>
+
+                    <!-- BEP 시각화 게이지 & 예산 구조 차트 -->
+                    <div class="bg-studio-card border border-studio-border rounded-2xl p-5 print-card">
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="text-sm font-bold text-white print-text-dark flex items-center gap-2">
+                                <i class="fa-solid fa-chart-pie text-cyan-400"></i>
+                                손익분기점(BEP) 달성 난이도 및 수익 구조 분석
+                            </h4>
+                            <span id="bep-status-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300">
+                                안정적 수익 구조
+                            </span>
+                        </div>
+                        
+                        <!-- 프로그레스 바 -->
+                        <div class="w-full bg-studio-bg rounded-full h-4 p-0.5 border border-studio-border overflow-hidden">
+                            <div id="bep-progress-bar" class="h-full rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-cyan-400 transition-all duration-500" style="width: 64%;"></div>
+                        </div>
+                        <div class="flex justify-between text-[11px] text-gray-400 mt-1.5">
+                            <span>0% (적자 구간)</span>
+                            <span id="bep-marker-text" class="text-cyan-300 font-semibold">BEP 목표: 63.6%</span>
+                            <span>100% (전석 매진)</span>
+                        </div>
+                    </div>
+
+                    <!-- 무대 연출 디렉팅 & MD 굿즈 전략 리포트 -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- 무대 연출 포인트 -->
+                        <div class="bg-studio-card border border-studio-border rounded-2xl p-5 space-y-3 print-card">
+                            <h4 class="text-sm font-bold text-purple-300 flex items-center gap-2">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                무대 연출(Stage Directing) 포인트
+                            </h4>
+                            <ul id="directing-list" class="space-y-2.5 text-xs text-gray-300 print-text-dark leading-relaxed">
+                                <!-- JS 동적 렌더링 -->
+                            </ul>
+                        </div>
+
+                        <!-- 굿즈(MD) & 부가수익 전략 -->
+                        <div class="bg-studio-card border border-studio-border rounded-2xl p-5 space-y-3 print-card">
+                            <h4 class="text-sm font-bold text-pink-300 flex items-center gap-2">
+                                <i class="fa-solid fa-bag-shopping"></i>
+                                굿즈(MD) & IP 부가수익 전략
+                            </h4>
+                            <ul id="md-strategy-list" class="space-y-2.5 text-xs text-gray-300 print-text-dark leading-relaxed">
+                                <!-- JS 동적 렌더링 -->
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             TAB 2: 미디어 PR & 보도자료·SNS 홍보 생성기
+             ===================================================================== -->
+        <section id="tab2" class="tab-content space-y-6">
+            <!-- 상단 안내 배너 -->
+            <div class="bg-gradient-to-r from-pink-900/40 via-studio-card to-purple-900/30 border border-pink-500/30 rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 print-card">
+                <div>
+                    <h2 class="text-lg font-bold text-white print-text-dark flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-pink-400 animate-pulse"></span>
+                        엔터테인먼트 미디어 PR & 바이럴 콘텐츠 생성기
+                    </h2>
+                    <p class="text-xs sm:text-sm text-gray-300 print-text-dark mt-1">
+                        아티스트 컴백, 공연 개최, 신규 콘텐츠 론칭 정보를 입력하면 언론사 배포용 공식 보도자료와 SNS·숏폼 마케팅 기획안을 즉시 작성합니다.
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-2 no-print shrink-0">
+                    <button onclick="fillPRSample('kpop')" class="px-3 py-2 rounded-xl bg-studio-bg hover:bg-purple-900/40 border border-purple-500/40 text-xs font-semibold text-purple-300 transition">
+                        <i class="fa-solid fa-sparkles mr-1"></i>K-POP 컴백 샘플
+                    </button>
+                    <button onclick="fillPRSample('musical')" class="px-3 py-2 rounded-xl bg-studio-bg hover:bg-pink-900/40 border border-pink-500/40 text-xs font-semibold text-pink-300 transition">
+                        <i class="fa-solid fa-masks-theater mr-1"></i>창작 뮤지컬 샘플
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- 좌측: PR 브리핑 입력 폼 (4컬럼) -->
+                <div class="lg:col-span-4 bg-studio-card border border-studio-border rounded-2xl p-6 space-y-4 h-fit print-card">
+                    <h3 class="text-base font-bold text-pink-300 border-b border-studio-border pb-3">
+                        <i class="fa-solid fa-pen-nib mr-2"></i>PR 캠페인 브리핑 입력
+                    </h3>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 mb-1">아티스트 / 제작사(브랜드)명</label>
+                        <input type="text" id="pr-artist" placeholder="예: 루미나(LUMINA)" value="루미나 (LUMINA)"
+                            class="w-full bg-studio-bg border border-studio-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-pink-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 mb-1">행사 / 앨범 / 작품명</label>
+                        <input type="text" id="pr-event" placeholder="예: 첫 번째 정규앨범 'SOLARIS' 쇼케이스" value="첫 번째 정규앨범 [SOLARIS] 발매 기념 쇼케이스"
+                            class="w-full bg-studio-bg border border-studio-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-pink-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 mb-1">일시 및 장소 (플랫폼)</label>
+                        <input type="text" id="pr-date" placeholder="예: 2026년 5월 15일 오후 7시 / 올림픽홀" value="2026년 5월 15일(금) 오후 7시 / 서울 올림픽공원 올림픽홀 및 유튜브 생중계"
+                            class="w-full bg-studio-bg border border-studio-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-pink-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 mb-1">핵심 메시지 & 차별화 포인트</label>
+                        <textarea id="pr-feature" rows="4" placeholder="작품의 세계관, 주요 퍼포먼스, 관객에게 전하고 싶은 핵심 메시지를 입력하세요."
+                            class="w-full bg-studio-bg border border-studio-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-pink-500">태양의 개기일식에서 영감을 받은 강렬한 사이버펑크 세계관, 멤버 전원이 작사·작곡에 참여한 10곡 수록, 360도 입체 사운드 및 AR 무대 연출 최초 공개</textarea>
+                    </div>
+
+                    <button onclick="generatePRContent()" class="no-print w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white text-sm font-bold shadow-lg shadow-pink-600/25 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>PR 패키지 자동 생성하기</span>
+                    </button>
+                </div>
+
+                <!-- 우측: 생성된 PR 결과물 3종 (8컬럼) -->
+                <div class="lg:col-span-8 space-y-5">
+                    <!-- 1. 공식 언론 보도자료 초안 -->
+                    <div class="bg-studio-card border border-studio-border rounded-2xl p-6 space-y-3 print-card">
+                        <div class="flex items-center justify-between border-b border-studio-border pb-3">
+                            <h4 class="text-sm font-bold text-white print-text-dark flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 text-xs">PRESS RELEASE</span>
+                                공식 언론 배포용 보도자료 초안
+                            </h4>
+                            <button onclick="copyElementText('output-press')" class="no-print text-xs px-3 py-1.5 rounded-lg bg-studio-bg hover:bg-gray-800 border border-studio-border text-gray-300 transition">
+                                <i class="fa-regular fa-copy mr-1"></i>보도자료 복사
+                            </button>
+                        </div>
+                        <div id="output-press" class="bg-studio-bg/80 border border-studio-border rounded-xl p-4 text-xs sm:text-sm text-gray-200 print-text-dark leading-relaxed whitespace-pre-line">
+                            <!-- JS 자동 생성 -->
+                        </div>
+                    </div>
+
+                    <!-- 2. 인스타그램 카드뉴스 & 3. 숏폼 바이럴 챌린지 (2단 분할) -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <!-- 인스타그램 카드뉴스 카피 -->
+                        <div class="bg-studio-card border border-studio-border rounded-2xl p-5 space-y-3 print-card">
+                            <div class="flex items-center justify-between border-b border-studio-border pb-2.5">
+                                <h4 class="text-sm font-bold text-pink-300 flex items-center gap-2">
+                                    <i class="fa-brands fa-instagram"></i>
+                                    인스타그램 카드뉴스 시나리오
+                                </h4>
+                                <button onclick="copyElementText('output-insta')" class="no-print text-xs px-2.5 py-1 rounded-lg bg-studio-bg hover:bg-gray-800 border border-studio-border text-gray-300">
+                                    복사
+                                </button>
+                            </div>
+                            <div id="output-insta" class="text-xs text-gray-300 print-text-dark space-y-2.5 leading-relaxed">
+                                <!-- JS 자동 생성 -->
+                            </div>
+                        </div>
+
+                        <!-- 숏폼(릴스/틱톡) 바이럴 챌린지 -->
+                        <div class="bg-studio-card border border-studio-border rounded-2xl p-5 space-y-3 print-card">
+                            <div class="flex items-center justify-between border-b border-studio-border pb-2.5">
+                                <h4 class="text-sm font-bold text-cyan-300 flex items-center gap-2">
+                                    <i class="fa-brands fa-tiktok"></i>
+                                    숏폼(릴스·틱톡) 바이럴 챌린지
+                                </h4>
+                                <button onclick="copyElementText('output-shortform')" class="no-print text-xs px-2.5 py-1 rounded-lg bg-studio-bg hover:bg-gray-800 border border-studio-border text-gray-300">
+                                    복사
+                                </button>
+                            </div>
+                            <div id="output-shortform" class="text-xs text-gray-300 print-text-dark space-y-2.5 leading-relaxed">
+                                <!-- JS 자동 생성 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             TAB 3: 미디어 트렌드 & 대중 반응 분석기
+             ===================================================================== -->
+        <section id="tab3" class="tab-content space-y-6">
+            <!-- 상단 안내 배너 -->
+            <div class="bg-gradient-to-r from-cyan-900/40 via-studio-card to-purple-900/30 border border-cyan-500/30 rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 print-card">
+                <div>
+                    <h2 class="text-lg font-bold text-white print-text-dark flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
+                        소셜 버즈(Buzz) 모니터링 & PR 위기관리 분석기
+                    </h2>
+                    <p class="text-xs sm:text-sm text-gray-300 print-text-dark mt-1">
+                        온라인 커뮤니티 및 SNS 댓글 반응을 실시간 분석하여 대중의 감성(긍정/부정) 비율을 시각화하고 엔터테인먼트 위기관리(Crisis Management) 대응 매뉴얼을 도출합니다.
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-2 no-print shrink-0">
+                    <button onclick="loadSentimentPreset('positive')" class="px-3 py-2 rounded-xl bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-500/40 text-xs font-semibold text-emerald-300 transition">
+                        호평/흥행 케이스
+                    </button>
+                    <button onclick="loadSentimentPreset('controversy')" class="px-3 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/60 border border-rose-500/40 text-xs font-semibold text-rose-300 transition">
+                        논란/위기 발생 케이스
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- 좌측: 대중 반응 텍스트 분석 입력 (5컬럼) -->
+                <div class="lg:col-span-5 bg-studio-card border border-studio-border rounded-2xl p-6 space-y-4 print-card">
+                    <div class="flex items-center justify-between border-b border-studio-border pb-3">
+                        <h3 class="text-base font-bold text-cyan-300">
+                            <i class="fa-solid fa-comments mr-2"></i>대중 여론·댓글 데이터 입력
+                        </h3>
+                        <span class="text-[11px] text-gray-400">줄바꿈으로 댓글 구분</span>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 mb-1.5">분석 대상 키워드 / 이슈명</label>
+                        <input type="text" id="trend-keyword" value="루미나 첫 단독 콘서트 티켓팅 및 무대 연출"
+                            class="w-full bg-studio-bg border border-studio-border rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 mb-1.5">수집된 온라인 반응 샘플 (직접 수정/추가 가능)</label>
+                        <textarea id="trend-comments" rows="8"
+                            class="w-full bg-studio-bg border border-studio-border rounded-xl p-3.5 text-xs text-gray-200 leading-relaxed focus:outline-none focus:border-cyan-500">이번 무대 연출 진짜 역대급이다 조명 미쳤음 ㅠㅠ
+라이브 실력이 너무 좋아서 소름 돋았어요 최고!
+티켓 가격이 조금 비싸긴 한데 퀄리티 보면 납득 가능함
+굿즈 디자인 너무 예뻐서 오픈런 뛰어야 할 듯 대박
+음향 세팅이 초반에 살짝 아쉽긴 했는데 후반부엔 완벽했음
+다음 월드투어도 꼭 한국에서 앵콜 콘서트 해주세요 기대됩니다
+좌석 시야가 생각보다 멀어서 전광판 위주로 봤네요</textarea>
+                    </div>
+
+                    <button onclick="analyzeSentiment()" class="no-print w-full py-3 rounded-xl bg-gradient-to-r from-cyan-600 to-purple-600 hover:from-cyan-500 hover:to-purple-500 text-white text-sm font-bold shadow-lg shadow-cyan-600/25 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-magnifying-glass-chart"></i>
+                        <span>여론 감성 & 리스크 분석 실행</span>
+                    </button>
+                </div>
+
+                <!-- 우측: 차트 시각화 및 PR 위기관리 매뉴얼 (7컬럼) -->
+                <div class="lg:col-span-7 space-y-6">
+                    <!-- 차트 2종 그리드 -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- 감성 비율 도넛 차트 -->
+                        <div class="bg-studio-card border border-studio-border rounded-2xl p-5 print-card">
+                            <h4 class="text-sm font-bold text-white print-text-dark mb-3 flex items-center justify-between">
+                                <span>대중 감성(Sentiment) 비율</span>
+                                <span id="sentiment-score-badge" class="text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">긍정 우세</span>
+                            </h4>
+                            <div class="relative h-48 flex items-center justify-center">
+                                <canvas id="sentimentChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- 주간 화제성(버즈량) 추이 라인 차트 -->
+                        <div class="bg-studio-card border border-studio-border rounded-2xl p-5 print-card">
+                            <h4 class="text-sm font-bold text-white print-text-dark mb-3 flex items-center justify-between">
+                                <span>일별 SNS 버즈량(언급량) 추이</span>
+                                <span class="text-xs text-cyan-400 font-semibold">+248% 급상승</span>
+                            </h4>
+                            <div class="relative h-48 flex items-center justify-center">
+                                <canvas id="buzzChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 핵심 키워드 태그 & PR 위기관리 대응 가이드 -->
+                    <div class="bg-studio-card border border-studio-border rounded-2xl p-6 space-y-4 print-card">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-studio-border pb-3">
+                            <h4 class="text-sm font-bold text-white print-text-dark flex items-center gap-2">
+                                <i class="fa-solid fa-shield-halved text-cyan-400"></i>
+                                미디어커뮤니케이션 PR 대응 및 위기관리(Crisis Management) 전략
+                            </h4>
+                            <span id="risk-level-badge" class="w-fit text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300">
+                                리스크 수준: 낮음 (기회 요인)
+                            </span>
+                        </div>
+
+                        <!-- 추출된 핵심 키워드 뱃지 -->
+                        <div>
+                            <div class="text-xs text-gray-400 mb-2">여론 내 주요 감지 키워드:</div>
+                            <div id="detected-keywords" class="flex flex-wrap gap-2">
+                                <!-- JS 동적 생성 -->
+                            </div>
+                        </div>
+
+                        <!-- 단계별 대응 가이드 -->
+                        <div id="pr-crisis-guide" class="bg-studio-bg/90 border border-studio-border rounded-xl p-4 space-y-2.5 text-xs text-gray-300 print-text-dark leading-relaxed">
+                            <!-- JS 동적 생성 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 하단 푸터 -->
+    <footer class="border-t border-studio-border bg-studio-bg py-5 px-4 text-center text-xs text-gray-500 no-print">
+        <p>Stage & Media Producer Studio — 미디어커뮤니케이션 · 공연예술기획 · 엔터테인먼트 진로 탐구용 시뮬레이터</p>
+    </footer>
+
+    <!-- 자바스크립트 로직 -->
+    <script>
+        // 전역 상태 변수
+        let currentVenue = 'medium';
+        let sentimentChartInstance = null;
+        let buzzChartInstance = null;
+
+        // 공연장 규모별 기본 데이터 설정
+        const venueData = {
+            small: {
+                name: '소극장 (라이브 클럽/블랙박스)',
+                capacity: 300,
+                baseCostPerShow: 18000000, // 회당 1,800만 원
+                mdPerPerson: 15000 // 인당 평균 MD 소비액
+            },
+            medium: {
+                name: '중극장 / 콘서트홀',
+                capacity: 2000,
+                baseCostPerShow: 140000000, // 회당 1.4억 원
+                mdPerPerson: 28000
+            },
+            arena: {
+                name: '대형 아레나 / 돔 스타디움',
+                capacity: 12000,
+                baseCostPerShow: 850000000, // 회당 8.5억 원
+                mdPerPerson: 42000
+            }
+        };
+
+        // 장르별 연출 및 MD 전략 데이터베이스
+        const genreStrategies = {
+            kpop: {
+                directing: [
+                    '<strong>중앙 제어 무선 응원봉 맵핑:</strong> 객석 전체를 하나의 픽셀 스크린으로 활용하여 곡 분위기에 맞춘 실시간 컬러 웨이브 연출',
+                    '<strong>돌출 무대 및 리프트 동선:</strong> 아레나·중극장 전 구역 팬들과의 아이컨택을 극대화하는 T자형 무대 및 3단 유압 리프트 배치',
+                    '<strong>시네마틱 VCR 브릿지:</strong> 의상 체인지 타임(약 3분) 동안 앨범 세계관을 잇는 고화질 단편 영화급 브릿지 영상 송출'
+                ],
+                md: [
+                    '<strong>공식 응원봉 & 커스텀 파츠:</strong> 공연장 현장 블루투스 페어링 부스 운영 및 공연 한정판 스트랩 판매',
+                    '<strong>랜덤 포토카드 & 럭키드로우:</strong> 티켓 소지자 대상 현장 캡슐 뽑기(가챠) 존을 운영해 객단가 30% 이상 상승 유도',
+                    '<strong>글로벌 온라인 라이브 스트리밍:</strong> 오프라인 매진 후 위버스/비욘드라이브 등 유료 온라인 생중계 티켓 추가 판매'
+                ]
+            },
+            band: {
+                directing: [
+                    '<strong>라인 어레이 입체 음향 설계:</strong> 악기별 해상도를 극대화하는 초지향성 스피커 튜닝 및 사운드 체크 VIP 입장 이벤트',
+                    '<strong>아날로그 조명 & 레이저 싱크:</strong> 드럼 비트와 기타 리프에 실시간으로 반응하는 스트로보·백라이트 조명 시퀀스',
+                    '<strong>오픈형 백스테이지 무대 미술:</strong> 앰프와 이펙터 보드를 무대 전면에 배치해 날것의 라이브 에너지 전달'
+                ],
+                md: [
+                    '<strong>빈티지 투어 티셔츠 & 슬로건 타월:</strong> 공연 날짜와 셋리스트가 백프린팅된 한정판 투어 머천다이즈',
+                    '<strong>한정반 바이닐(LP) & 카세트테이프:</strong> 아날로그 감성을 자극하는 넘버링 에디션 음반 현장 선판매',
+                    '<strong>페스티벌 F&B 콜라보레이션:</strong> 지역 수제 맥주·논알코올 칵테일 브랜드와 협업한 공연 전용 음료 부스 수익'
+                ]
+            },
+            musical: {
+                directing: [
+                    '<strong>프로젝션 맵핑 & 회전 무대:</strong> 물리적 세트 전환 시간을 5초 이내로 줄이는 이중 회전 무대와 3D 홀로그램 배경 연출',
+                    '<strong>이머시브 객석 통로 활용:</strong> 1막 클라이맥스 장면에서 배우들이 객석 통로로 등장하여 관객의 몰입감 극대화',
+                    '<strong>라이브 오케스트라 피트 오픈:</strong> 지휘자와 연주자의 호흡이 객석에서 보이도록 설계하여 현장 예술성 강조'
+                ],
+                md: [
+                    '<strong>프로그램북 & 대본집 패키지:</strong> 미공개 연습실 스틸컷, 연출가 노트, 주요 넘버 악보가 수록된 소장용 북클릿',
+                    '<strong>작품 세계관 향수(오 드 퍼퓸) & 뱃지:</strong> 극의 배경과 캐릭터의 서사를 조향으로 구현한 시그니처 굿즈',
+                    '<strong>재관람(회전문) 스탬프 카드:</strong> 3회·5회 관람 시 미공개 폴라로이드 및 스페셜 커튼콜 데이 초대권 증정'
+                ]
+            },
+            fanmeeting: {
+                directing: [
+                    '<strong>360도 토크 아일랜드 무대:</strong> 아티스트와 팬의 물리적 거리를 최소화하는 원형 회전 토크 스테이지 및 2층 객석 이동 카트',
+                    '<strong>실시간 인터랙티브 전광판:</strong> 관객이 QR코드로 보낸 메시지와 밸런스 게임 투표 결과를 무대 LED에 즉각 반영',
+                    '<strong>하이터치 & 배웅회(Send-off) 동선:</strong> 공연 종료 후 퇴장 로비에서 아티스트가 직접 인사하는 안전 펜스 동선 설계'
+                ],
+                md: [
+                    '<strong>아티스트 손글씨 아크릴 키링 & 스티커:</strong> 팬미팅 당일 촬영한 셀카가 포함된 포토 패키지',
+                    '<strong>드레스코드 연동 현장이벤트:</strong> 지정 컬러 의상 착용 관객 대상 추첨을 통한 애장품 증정 코너',
+                    '<strong>팬클럽 선예매 멤버십 전환:</strong> 일반 예매자를 공식 유료 팬클럽 가입으로 유도하는 현장 부스 프로모션'
+                ]
+            }
+        };
+
+        // 토스트 알림 함수 (alert 대체)
+        function showToast(message, isSuccess = true) {
+            const toast = document.getElementById('toast-box');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+
+            msgEl.textContent = message;
+            iconEl.className = isSuccess 
+                ? 'fa-solid fa-circle-check text-cyan-400 text-lg' 
+                : 'fa-solid fa-circle-exclamation text-pink-400 text-lg';
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // 탭 전환 함수
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('border-purple-500', 'text-white', 'font-bold');
+                btn.classList.add('border-transparent', 'text-gray-400', 'font-medium');
+            });
+
+            const activeBtn = document.getElementById('btn-' + tabId);
+            activeBtn.classList.remove('border-transparent', 'text-gray-400', 'font-medium');
+            activeBtn.classList.add('border-purple-500', 'text-white', 'font-bold');
+
+            // 탭3 전환 시 차트 리사이즈 보정
+            if (tabId === 'tab3') {
+                setTimeout(() => {
+                    if (sentimentChartInstance) sentimentChartInstance.resize();
+                    if (buzzChartInstance) buzzChartInstance.resize();
+                }, 100);
+            }
+        }
+
+        // =====================================================================
+        // TAB 1: 공연 시뮬레이터 로직
+        // =====================================================================
+        function selectVenue(size) {
+            currentVenue = size;
+            document.querySelectorAll('.venue-btn').forEach(btn => {
+                btn.className = 'venue-btn p-3 rounded-xl border border-studio-border bg-studio-bg text-center transition hover:border-purple-500';
+                btn.querySelector('div:first-child').className = 'text-xs font-bold text-white';
+            });
+
+            const selectedBtn = document.getElementById('venue-' + size);
+            selectedBtn.className = 'venue-btn p-3 rounded-xl border-2 border-purple-500 bg-purple-500/15 text-center transition';
+            selectedBtn.querySelector('div:first-child').className = 'text-xs font-bold text-purple-300';
+
+            updateStageSimulation();
+        }
+
+        function formatKoreanCurrency(amount) {
+            const eok = amount / 100000000;
+            if (Math.abs(eok) >= 1) {
+                return eok.toFixed(2) + '억 원';
+            } else {
+                const man = Math.round(amount / 10000);
+                return man.toLocaleString() + '만 원';
+            }
+        }
+
+        function updateStageSimulation() {
+            const genre = document.getElementById('stage-genre').value;
+            const ticketPrice = parseInt(document.getElementById('ticket-price').value, 10);
+            const showCount = parseInt(document.getElementById('show-count').value, 10);
+
+            document.getElementById('ticket-price-label').textContent = ticketPrice.toLocaleString() + '원';
+            document.getElementById('show-count-label').textContent = showCount + '회 공연';
+
+            const venue = venueData[currentVenue];
+            const totalSeats = venue.capacity * showCount;
+            
+            // 회차가 늘어날수록 초기 무대 셋업 비용이 분산되어 회당 단가가 소폭 절감됨
+            const discountFactor = showCount === 1 ? 1 : Math.max(0.75, 1 - (showCount - 1) * 0.04);
+            const totalCost = Math.round(venue.baseCostPerShow * showCount * discountFactor);
+
+            // 예상 티켓 매출 + MD(굿즈) 부가 매출 (관객의 65%가 MD 구매 가정)
+            const maxTicketRevenue = totalSeats * ticketPrice;
+            const maxMdRevenue = Math.round(totalSeats * 0.65 * venue.mdPerPerson);
+            const totalMaxRevenue = maxTicketRevenue + maxMdRevenue;
+
+            // 손익분기점(BEP) 계산: 총 제작비 / (티켓단가 + 인당 기대 MD수익)
+            const revenuePerSeat = ticketPrice + (venue.mdPerPerson * 0.65);
+            const bepSeats = Math.ceil(totalCost / revenuePerSeat);
+            const bepRate = ((bepSeats / totalSeats) * 100).toFixed(1);
+            const netProfit = totalMaxRevenue - totalCost;
+
+            // KPI 업데이트
+            document.getElementById('kpi-seats').textContent = totalSeats.toLocaleString() + '석';
+            document.getElementById('kpi-cost').textContent = formatKoreanCurrency(totalCost);
+            document.getElementById('kpi-bep').textContent = bepRate + '%';
+            document.getElementById('kpi-bep-seats').textContent = `약 ${bepSeats.toLocaleString()}석 판매 필요`;
+
+            const profitEl = document.getElementById('kpi-profit');
+            profitEl.textContent = (netProfit >= 0 ? '+' : '') + formatKoreanCurrency(netProfit);
+            profitEl.className = netProfit >= 0 
+                ? 'text-lg sm:text-xl font-extrabold text-emerald-400 mt-1' 
+                : 'text-lg sm:text-xl font-extrabold text-rose-400 mt-1';
+
+            // BEP 게이지 및 상태 배지 업데이트
+            const clampedBep = Math.min(100, Math.max(5, parseFloat(bepRate)));
+            document.getElementById('bep-progress-bar').style.width = clampedBep + '%';
+            document.getElementById('bep-marker-text').textContent = `BEP 목표: ${bepRate}%`;
+
+            const badgeEl = document.getElementById('bep-status-badge');
+            if (bepRate <= 65) {
+                badgeEl.textContent = '안정적 수익 구조 (추천)';
+                badgeEl.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300';
+            } else if (bepRate <= 90) {
+                badgeEl.textContent = '적정 수준 (홍보 집중 필요)';
+                badgeEl.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300';
+            } else {
+                badgeEl.textContent = '고위험 예산 (티켓가·규모 조정 권장)';
+                badgeEl.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300';
+            }
+
+            // 무대 연출 및 MD 전략 리스트 렌더링
+            const strategy = genreStrategies[genre];
+            document.getElementById('directing-list').innerHTML = strategy.directing
+                .map(item => `<li class="flex items-start gap-2"><span class="text-purple-400 mt-0.5">✦</span><span>${item}</span></li>`).join('');
+            
+            document.getElementById('md-strategy-list').innerHTML = strategy.md
+                .map(item => `<li class="flex items-start gap-2"><span class="text-pink-400 mt-0.5">✦</span><span>${item}</span></li>`).join('');
+        }
+
+        function copyStageReport() {
+            const title = document.getElementById('stage-title').value;
+            const seats = document.getElementById('kpi-seats').textContent;
+            const cost = document.getElementById('kpi-cost').textContent;
+            const bep = document.getElementById('kpi-bep').textContent;
+            const profit = document.getElementById('kpi-profit').textContent;
+
+            const text = `[공연·콘서트 프로덕션 기획 요약서]\n` +
+                         `• 공연명: ${title}\n` +
+                         `• 공연장 규모: ${venueData[currentVenue].name} (총 ${seats})\n` +
+                         `• 총 제작·대관 예산: ${cost}\n` +
+                         `• 손익분기점(BEP): ${bep}\n` +
+                         `• 전석 매진 시 예상 순수익: ${profit}\n` +
+                         `- Stage & Media Producer Studio에서 생성됨`;
+
+            copyToClipboard(text, '공연 기획안 리포트가 클립보드에 복사되었습니다!');
+        }
+
+        // =====================================================================
+        // TAB 2: 미디어 PR & 보도자료·SNS 생성기 로직
+        // =====================================================================
+        function fillPRSample(type) {
+            if (type === 'kpop') {
+                document.getElementById('pr-artist').value = '이클립스 (ECLIPSE)';
+                document.getElementById('pr-event').value = '미니 3집 [BEYOND THE HORIZON] 발매 기념 글로벌 미디어 쇼케이스';
+                document.getElementById('pr-date').value = '2026년 6월 10일(수) 오후 4시 / 블루스퀘어 마스터카드홀';
+                document.getElementById('pr-feature').value = '하이브리드 신스팝 타이틀곡 최초 무대 공개, 다국어 실시간 통역 글로벌 생중계, 멤버 프로듀싱 비하인드 토크 및 AI 인터랙티브 포토존 운영';
+            } else {
+                document.getElementById('pr-artist').value = '극단 스테이지온 (STAGE ON)';
+                document.getElementById('pr-event').value = '창작 뮤지컬 <시간을 걷는 필름> 프레스콜 및 개막 기념 갈라쇼';
+                document.getElementById('pr-date').value = '2026년 7월 3일(금) 오후 2시 / 대학로 아트원씨어터 1관';
+                document.getElementById('pr-feature').value = '1990년대 서울의 오래된 영화관을 배경으로 한 타임슬립 휴먼 드라마, 8인조 라이브 챔버 오케스트라 연주와 실제 35mm 영사기 무대 연출 결합';
+            }
+            generatePRContent();
+            showToast('샘플 데이터가 적용되어 PR 패키지가 업데이트되었습니다.');
+        }
+
+        function generatePRContent() {
+            const artist = document.getElementById('pr-artist').value.trim() || '아티스트';
+            const event = document.getElementById('pr-event').value.trim() || '신규 프로젝트 쇼케이스';
+            const date = document.getElementById('pr-date').value.trim() || '추후 공지';
+            const feature = document.getElementById('pr-feature').value.trim() || '독창적인 컨셉과 완성도 높은 퍼포먼스';
+
+            // 1. 공식 보도자료
+            const pressText = `[보도자료] ${artist}, '${event}' 개최… "독보적 세계관으로 대중 사로잡는다"\n\n` +
+                `[서울=엔터미디어] ${artist} 측이 오는 ${date}에 '${event}'를 개최하고 본격적인 활동에 돌입한다.\n\n` +
+                `이번 프로젝트는 ${feature} 등을 전면에 내세워 기존과 차별화된 예술적 시도를 담아낸 것이 특징이다. 특히 기획 단계부터 관객과의 쌍방향 소통과 미디어 몰입감을 극대화하기 위해 심혈을 기울였다.\n\n` +
+                `${artist} 관계자는 "오랜 시간 준비한 결과물을 대중과 언론 앞에 선보이게 되어 뜻깊다"며 "현장을 찾은 관객들에게 잊지 못할 전율을 선사할 것"이라고 전했다.\n\n` +
+                `한편, '${event}' 관련 상세 일정 및 티켓 예매 정보는 공식 SNS 채널과 주요 예매처를 통해 확인할 수 있다. (끝)`;
+
+            document.getElementById('output-press').textContent = pressText;
+
+            // 2. 인스타그램 카드뉴스 시나리오
+            document.getElementById('output-insta').innerHTML = `
+                <div class="p-2.5 rounded-lg bg-studio-bg border border-studio-border">
+                    <span class="text-pink-400 font-bold">[1장: 표지 후킹]</span><br>
+                    "${artist}가 준비한 새로운 챕터 ✨<br>${event} D-DAY 카운트다운!"
+                </div>
+                <div class="p-2.5 rounded-lg bg-studio-bg border border-studio-border">
+                    <span class="text-purple-400 font-bold">[2~3장: 핵심 관전 포인트]</span><br>
+                    놓치면 후회할 하이라이트:<br>${feature}
+                </div>
+                <div class="p-2.5 rounded-lg bg-studio-bg border border-studio-border">
+                    <span class="text-cyan-400 font-bold">[4장: 일정 및 참여 유도(CTA)]</span><br>
+                    📍 ${date}<br>지금 프로필 링크에서 알림 신청하고 한정판 월페이퍼 받아가세요! #${artist.replace(/\s+/g, '')} #공연기획 #신작공개
+                </div>
+            `;
+
+            // 3. 숏폼 바이럴 챌린지
+            document.getElementById('output-shortform').innerHTML = `
+                <div class="p-2.5 rounded-lg bg-studio-bg border border-studio-border">
+                    <span class="text-cyan-400 font-bold">🎬 컨셉 1. [15초 비포 & 애프터 트랜지션]</span><br>
+                    일상복 차림에서 손짓 한 번으로 '${event}'의 메인 컨셉 의상과 조명으로 전환되는 컷 편집 릴스 (사용 음원: 하이라이트 15초 루프)
+                </div>
+                <div class="p-2.5 rounded-lg bg-studio-bg border border-studio-border">
+                    <span class="text-pink-400 font-bold">🔥 컨셉 2. [백스테이지 리허설 1인칭 시점(POV)]</span><br>
+                    "무대 올라가기 10초 전 아티스트의 시선" — 인이어 착용부터 무대 리프트 상승 순간까지 원테이크 촬영으로 현장감 극대화
+                </div>
+                <div class="p-2.5 rounded-lg bg-studio-bg border border-studio-border">
+                    <span class="text-purple-400 font-bold">💬 해시태그 확산 전략</span><br>
+                    #${artist.replace(/\s+/g, '')}_챌린지 #백스테이지 #오늘의무대
+                </div>
+            `;
+        }
+
+        function copyElementText(elementId) {
+            const text = document.getElementById(elementId).innerText;
+            copyToClipboard(text, '콘텐츠가 클립보드에 복사되었습니다!');
+        }
+
+        // =====================================================================
+        // TAB 3: 미디어 트렌드 & 대중 반응 분석기 로직
+        // =====================================================================
+        function loadSentimentPreset(type) {
+            if (type === 'positive') {
+                document.getElementById('trend-keyword').value = '루미나 첫 단독 콘서트 티켓팅 및 무대 연출';
+                document.getElementById('trend-comments').value = 
+                    `이번 무대 연출 진짜 역대급이다 조명 미쳤음 ㅠㅠ\n` +
+                    `라이브 실력이 너무 좋아서 소름 돋았어요 최고!\n` +
+                    `티켓 가격이 조금 비싸긴 한데 퀄리티 보면 납득 가능함\n` +
+                    `굿즈 디자인 너무 예뻐서 오픈런 뛰어야 할 듯 대박\n` +
+                    `음향 세팅이 초반에 살짝 아쉽긴 했는데 후반부엔 완벽했음\n` +
+                    `다음 월드투어도 꼭 한국에서 앵콜 콘서트 해주세요 기대됩니다\n` +
+                    `좌석 시야가 생각보다 멀어서 전광판 위주로 봤네요`;
+            } else {
+                document.getElementById('trend-keyword').value = 'A엔터 신작 페스티벌 운영 미숙 및 음향 지연 이슈';
+                document.getElementById('trend-comments').value = 
+                    `입장 대기 줄 관리가 전혀 안 돼서 40분이나 지연됐어요 최악\n` +
+                    `아티스트 무대는 정말 열정적이고 멋있었는데 주최 측 운영이 아쉽네요\n` +
+                    `음향 하울링 너무 심해서 귀 아팠습니다 환불 요청하고 싶어요\n` +
+                    `현장 스태프 안내가 불친절해서 혼란스러웠음 피드백 필수\n` +
+                    `그래도 엔딩 불꽃놀이랑 마지막 앵콜 무대는 감동적이었음\n` +
+                    `공식 사과문 빨리 올리고 재발 방지 대책 발표해야 할 듯`;
+            }
+            analyzeSentiment();
+            showToast('여론 샘플 데이터가 분석되었습니다.');
+        }
+
+        function analyzeSentiment() {
+            const rawText = document.getElementById('trend-comments').value.trim();
+            const lines = rawText.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+
+            const posWords = ['역대급', '미쳤', '좋아', '최고', '납득', '예뻐', '대박', '완벽', '기대', '열정', '멋있', '감동'];
+            const negWords = ['비싸', '아쉽', '멀어서', '최악', '지연', '심해서', '환불', '불친절', '혼란', '사과', '미숙', '아팠'];
+
+            let posCount = 0;
+            let negCount = 0;
+            let neuCount = 0;
+            const foundKeywords = new Set();
+
+            lines.forEach(line => {
+                let isPos = false;
+                let isNeg = false;
+
+                posWords.forEach(w => {
+                    if (line.includes(w)) { isPos = true; foundKeywords.add(w); }
+                });
+                negWords.forEach(w => {
+                    if (line.includes(w)) { isNeg = true; foundKeywords.add(w); }
+                });
+
+                if (isPos && !isNeg) posCount++;
+                else if (isNeg && !isPos) negCount++;
+                else neuCount++;
+            });
+
+            const total = Math.max(1, lines.length);
+            const posPct = Math.round((posCount / total) * 100);
+            const negPct = Math.round((negCount / total) * 100);
+            const neuPct = Math.max(0, 100 - posPct - negPct);
+
+            // 감성 배지 및 리스크 가이드 업데이트
+            const scoreBadge = document.getElementById('sentiment-score-badge');
+            const riskBadge = document.getElementById('risk-level-badge');
+            const guideEl = document.getElementById('pr-crisis-guide');
+
+            if (negPct >= 40) {
+                scoreBadge.textContent = `부정 여론 경계 (${negPct}%)`;
+                scoreBadge.className = 'text-xs px-2 py-0.5 rounded bg-rose-500/20 text-rose-300';
+                
+                riskBadge.textContent = '리스크 수준: 높음 (즉각 대응 필요)';
+                riskBadge.className = 'w-fit text-xs font-bold px-3 py-1 rounded-full bg-rose-500/20 text-rose-300';
+
+                guideEl.innerHTML = `
+                    <p><strong class="text-rose-400">1. 골든타임(24시간 이내) 공식 입장문 배포:</strong> 운영 미숙 및 기술적 결함에 대한 책임을 명확히 인정하고, 아티스트에게 비난이 전가되지 않도록 주최 측 명의의 진정성 있는 사과문을 게시합니다.</p>
+                    <p><strong class="text-amber-300">2. 실질적 보상 및 개선안 제시:</strong> 지연·음향 피해 관객 대상 부분 환불 또는 차기 공연 우선 예매 혜택을 안내하여 커뮤니티 내 2차 확산(불매 여론)을 차단합니다.</p>
+                    <p><strong class="text-cyan-300">3. 핵심 키워드 모니터링 강화:</strong> 부정 키워드(${Array.from(foundKeywords).slice(0,3).join(', ')}) 언급량 추이를 2시간 단위로 트래킹합니다.</p>
+                `;
+            } else {
+                scoreBadge.textContent = `긍정 여론 우세 (${posPct}%)`;
+                scoreBadge.className = 'text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300';
+
+                riskBadge.textContent = '리스크 수준: 낮음 (바이럴 확산 기회)';
+                riskBadge.className = 'w-fit text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300';
+
+                guideEl.innerHTML = `
+                    <p><strong class="text-emerald-400">1. 긍정 여론 2차 미디어 확산(Amplification):</strong> 관객들이 극찬한 포인트(${Array.from(foundKeywords).slice(0,3).join(', ')})를 중심으로 하이라이트 직캠 및 후기 모음 쇼츠를 공식 계정에 업로드합니다.</p>
+                    <p><strong class="text-purple-300">2. 소수 불편 사항 선제적 피드백:</strong> 티켓가·시야 등 일부 아쉬움으로 지적된 요소는 차기 회차 시야제한석 안내 강화 및 라이브 스트리밍 병행으로 보완합니다.</p>
+                    <p><strong class="text-cyan-300">3. 앵콜 공연 및 추가 티켓 오픈 타이밍:</strong> 화제성이 최고조에 달한 현재 시점을 활용해 추가 회차 티저를 공개하여 매진 열기를 이어갑니다.</p>
+                `;
+            }
+
+            // 감지 키워드 렌더링
+            const kwContainer = document.getElementById('detected-keywords');
+            if (foundKeywords.size === 0) {
+                kwContainer.innerHTML = '<span class="text-xs text-gray-500">감지된 주요 키워드가 없습니다.</span>';
+            } else {
+                kwContainer.innerHTML = Array.from(foundKeywords).map(kw => {
+                    const isNeg = negWords.includes(kw);
+                    const style = isNeg 
+                        ? 'bg-rose-500/15 text-rose-300 border-rose-500/30' 
+                        : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30';
+                    return `<span class="text-xs px-2.5 py-1 rounded-full border ${style}">#${kw}</span>`;
+                }).join('');
+            }
+
+            renderCharts(posPct, neuPct, negPct, negPct >= 40);
+        }
+
+        function renderCharts(posPct, neuPct, negPct, isCrisis) {
+            // 1. 감성 비율 도넛 차트
+            const ctx1 = document.getElementById('sentimentChart').getContext('2d');
+            if (sentimentChartInstance) sentimentChartInstance.destroy();
+
+            sentimentChartInstance = new Chart(ctx1, {
+                type: 'doughnut',
+                data: {
+                    labels: ['긍정 반응 (%)', '중립/관망 (%)', '부정/개선요구 (%)'],
+                    datasets: [{
+                        data: [posPct, neuPct, negPct],
+                        backgroundColor: ['#10b981', '#6b7280', '#f43f5e'],
+                        borderColor: '#13131f',
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: { color: '#d1d5db', font: { size: 11 } }
+                        }
+                    },
+                    cutout: '65%'
+                }
+            });
+
+            // 2. 일별 버즈량 라인 차트
+            const ctx2 = document.getElementById('buzzChart').getContext('2d');
+            if (buzzChartInstance) buzzChartInstance.destroy();
+
+            const buzzData = isCrisis 
+                ? [120, 180, 240, 1450, 2890, 1920, 980] 
+                : [310, 480, 820, 1540, 2390, 3120, 3650];
+
+            buzzChartInstance = new Chart(ctx2, {
+                type: 'line',
+                data: {
+                    labels: ['D-5', 'D-4', 'D-3', 'D-2', 'D-1', 'D-DAY', 'D+1'],
+                    datasets: [{
+                        label: 'SNS 언급량 (건)',
+                        data: buzzData,
+                        borderColor: isCrisis ? '#f43f5e' : '#22d3ee',
+                        backgroundColor: isCrisis ? 'rgba(244, 63, 94, 0.15)' : 'rgba(34, 211, 238, 0.15)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: { ticks: { color: '#9ca3af', font: { size: 10 } }, grid: { color: '#252538' } },
+                        y: { ticks: { color: '#9ca3af', font: { size: 10 } }, grid: { color: '#252538' } }
+                    }
+                }
+            });
+        }
+
+        // 클립보드 복사 유틸리티 (iFrame 호환 execCommand 사용)
+        function copyToClipboard(text, successMsg) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg, true);
+            } catch (err) {
+                showToast('복사에 실패했습니다. 직접 드래그하여 복사해 주세요.', false);
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // 초기 실행
+        window.onload = function() {
+            updateStageSimulation();
+            generatePRContent();
+            analyzeSentiment();
+        };
+    </script>
+</body>
+</html>
